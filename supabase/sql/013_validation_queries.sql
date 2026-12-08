@@ -5228,3 +5228,18 @@ select '138_google_play_rail' as check_name,
    and not has_function_privilege('authenticated', 'public.entitlement_grant(uuid, public.entitlement_scope, public.entitlement_source, text, uuid, uuid, uuid, text, timestamptz, timestamptz, uuid, text)', 'EXECUTE')
    and not has_function_privilege('authenticated', 'public.entitlement_revoke(public.entitlement_source, text, text)', 'EXECUTE')
  then 'PASS' else 'FAIL' end as status;
+
+-- 139. Cron run history is bounded (migration 185): where pg_cron exists, the
+--      daily pruning job is scheduled and active, and nothing older than 15 days
+--      remains (14-day window + one day of slack for the job's own timing).
+--      Passes where pg_cron is absent (local from-zero rebuilds).
+with ext as (
+  select exists (select 1 from pg_extension where extname = 'pg_cron') as has_cron
+)
+select '139_cron_history_bounded' as check_name,
+ case when not (select has_cron from ext) then 'PASS'
+      when (select count(*) from cron.job
+             where jobname = 'olympiq_prune_cron_history' and active) = 1
+       and not exists (select 1 from cron.job_run_details
+                        where start_time < now() - interval '15 days')
+      then 'PASS' else 'FAIL' end as status;

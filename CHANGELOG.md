@@ -35,7 +35,14 @@ tester who keeps reporting.
 
 ---
 
-## 1.17.0 — not built yet (new native build required: Play Billing)
+## Next version — not built yet
+
+- `[internal]` Database: pg_cron's run history is kept to 14 days by a new
+  daily job (migration 185). It had grown to 176k rows / 32 MB since July with
+  nothing trimming it; production dropped from 244 MB to 216 MB ahead of the
+  move to the Supabase Free plan (500 MB quota).
+
+## 1.17.0 — iOS released 2026-11-11; Android sent to Production 2026-11-09
 
 - `[admin]` `[internal]` Google Play price writes use the regions version that
   Google's own price conversion reports (2026/01 on 2026-11-06) instead of a

@@ -6,6 +6,37 @@ This is the live implementation tracker for the OlympIQ project.
 
 Claude Code must read this file at the beginning of every coding session and update it before and after every implementation task.
 
+## HOSTING COST REVIEW — Supabase + Vercel to free plans (2026-12-08)
+
+Owner decision: stop the monthly Pro payments while usage is small; re-upgrade
+when needed. Measured on production 2026-12-08: database 244 MB (Free quota
+500 MB), file storage 34 MB (1 GB), 132 auth users / 12 signed in within 30
+days, 0 active store/web paid entitlements (17 manual). All 14 scheduled jobs
+run in pg_cron (no Vercel crons since vercel.json was deleted), so neither
+platform's cron limits apply.
+
+What Free costs us, and what was done about it:
+- **No automatic Supabase backups on Free.** Replaced by a manual `pg_dump`
+  (custom format, schemas public/auth/storage, `--no-owner --no-privileges`)
+  kept OUTSIDE the repo in `C:\Users\aliqu\Desktop\olympiq-backups\` — it holds
+  personal data and must never be committed. First dump 2026-12-08 (26 MB, every
+  table in public/auth/storage; pg_cron's own tables are extension members and
+  are not dumped — 016 recreates the jobs). Owner keeps an off-machine copy.
+  Storage FILES are not in the dump (neither were they in Pro's backups).
+- **Unbounded log growth.** Migration `2026_12_08_185_prune_cron_history.sql`
+  (backported into canonical `016`; check `139_cron_history_bounded` added to
+  `013`): daily job `olympiq_prune_cron_history` (20:50 UTC) keeps 14 days of
+  `cron.job_run_details`. Applied staging → production; backlog deleted
+  (137k / 156k rows) and `vacuum full` run by hand on production: database
+  244 MB → 216 MB. `013` on both: everything passes except the documented
+  tolerated ones (`88_import_media_orphans` on production, `102` on staging).
+- `audit_logs` (49 MB) is left alone on purpose: it is the audit trail. Its
+  October spike (15k rows) was a bulk import; normal months add ~150 rows.
+- **Vercel Hobby:** owner accepted the Terms risk (Hobby = "personal or
+  non-commercial use"). Practical risk to watch: Hobby PAUSES instead of
+  billing when a limit is exceeded (up to 30 days), which would take down the
+  web app, admin panel, mobile BFF and every payment callback together.
+
 ## STORE ACCOUNT TRANSFERS — Google Play pending review (2026-10-30)
 
 OlympIQ is moving out of the developer's personal store accounts into the

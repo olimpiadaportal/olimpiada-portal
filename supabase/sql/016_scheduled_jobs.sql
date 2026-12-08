@@ -260,6 +260,30 @@ begin
 end $$;
 
 
+-- ---------------------------------------------------------------------------
+-- MIGRATION 185 - keep pg_cron's own run history to 14 days. pg_cron never
+-- trims cron.job_run_details; with the jobs above it gains ~1,000 rows a day
+-- (176k rows / 32 MB by 2026-12-08). Daily with a 14-day window, so the table
+-- stays flat and the last two weeks are always there to debug a failed job.
+-- ---------------------------------------------------------------------------
+do $$
+declare v_has_cron boolean;
+begin
+  select exists (select 1 from pg_extension where extname = 'pg_cron') into v_has_cron;
+  if not v_has_cron then
+    raise notice '185: pg_cron absent — cron history pruning not scheduled.';
+    return;
+  end if;
+  perform cron.unschedule(jobid) from cron.job where jobname = 'olympiq_prune_cron_history';
+  perform cron.schedule(
+    'olympiq_prune_cron_history',
+    '50 20 * * *',                                   -- 00:50 Asia/Baku, daily
+    $job$delete from cron.job_run_details where start_time < now() - interval '14 days'$job$
+  );
+  raise notice '185: pg_cron job olympiq_prune_cron_history scheduled (daily, 14-day retention).';
+end $$;
+
+
 -- =============================================================================
 -- End of 016_scheduled_jobs.sql
 -- =============================================================================

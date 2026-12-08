@@ -115,6 +115,9 @@ The trader/ToS change sent for review on 2026-11-06 does not block any of this.
     `mobile-app/store-assets/RELEASE_NOTES_v1.17.0.txt`. — ✅ sent for review
     2026-11-09 at **100% rollout** (owner's call: payments already proven on
     internal testing). Google's trader/ToS and Data safety reviews passed first.
+    Published by Google (owner confirmed 2026-12-08); Android gate already
+    reads latest 1.17.0 (min 1.14.0, force on). No real Google Play purchase
+    yet on 2026-12-08 — only the 2026-11-06 license-tester buy + refund.
 17. **Admin → Mobile app (version gate)** — only AFTER each store actually
     serves 1.17.0 (Android: production rollout at 100%; iOS: approved and
     released). Set that platform's **latest_version = 1.17.0**; raise

@@ -36,6 +36,21 @@ What Free costs us, and what was done about it:
   non-commercial use"). Practical risk to watch: Hobby PAUSES instead of
   billing when a limit is exceeded (up to 30 days), which would take down the
   web app, admin panel, mobile BFF and every payment callback together.
+- **Done 2026-12-08:** Supabase org on Free (prod healthy after the switch:
+  cron running, 0 failures), Vercel team on Hobby. Vercel's last 30 days on Pro:
+  $0.81 real usage; Active CPU 1 h of Hobby's 4 h was the closest limit.
+
+**When to go back to Pro (check monthly):**
+- Supabase: database size > ~400 MB (500 MB quota); egress > ~4 GB/month (5 GB);
+  storage > ~800 MB (1 GB); CPU/RAM in Reports regularly > 80% or requests
+  slowing/timing out; a payment problem that needs logs older than 1 day; or
+  real money flowing every week — at that point the daily backups alone are
+  worth $25. Any Supabase "approaching quota" email = upgrade now.
+- Vercel: Active CPU > ~3 h/month (4 h); function calls or CDN requests
+  > ~700K/month (1M); a second person needs deploy access; any Vercel
+  "approaching limit" email. A PAUSED site = upgrade immediately (unpauses).
+- Before a planned spike (marketing push, olympiad season, school rollout):
+  upgrade both a week ahead rather than finding the limit live.
 
 ## STORE ACCOUNT TRANSFERS — Google Play pending review (2026-10-30)
 
